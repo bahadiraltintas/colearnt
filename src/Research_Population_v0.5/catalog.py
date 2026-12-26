@@ -1,4 +1,4 @@
-"""Çevrimdışı, salt okunur sentetik öğrenci kataloğu. Yalnızca standart kütüphane."""
+"""Offline read-only synthetic learner catalogue. Standard library only."""
 from pathlib import Path
 import csv
 import hashlib
@@ -11,17 +11,17 @@ COLUMNS = 'population_id,student_id,class_id,teacher_id,band,k0,b,m0,h_relative'
 
 
 def build(csv_path, output_path, population_id, sha256):
-    """Ana CSV'nin sürümünü ve özetini doğrular, çevrimdışı HTML üretir."""
+    """Verify reference CSV version and hash; generate offline HTML."""
     raw = Path(csv_path).read_bytes()
     if hashlib.sha256(raw).hexdigest() != sha256:
-        raise ValueError('Ana CSV özeti uyuşmuyor.')
+        raise ValueError('Reference CSV hash mismatch.')
     text = raw.decode('utf-8')
     base = text.removeprefix('\ufeff')
     source = csv.reader(io.StringIO(base, newline=''), strict=True)
     if next(source, []) != COLUMNS:
         raise ValueError('Beklenen alanlar yok.')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}', population_id):
-        raise ValueError('Geçersiz population kodu.')
+        raise ValueError('Invalid population ID.')
     ids = set()
     for n, row in enumerate(source, 2):
         if (len(row) != 9 or row[0] != population_id or row[1] in ids
@@ -29,26 +29,26 @@ def build(csv_path, output_path, population_id, sha256):
                 or any(not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', x) for x in row[5:])
                 or not all(0 <= float(x) <= 1 for x in row[5:8])
                 or not 0 < float(row[8]) < math.inf):
-            raise ValueError(f'Geçersiz kayıt, satır {n}.')
+            raise ValueError(f'Invalid record at row {n}.')
         ids.add(row[1])
     if not ids:
-        raise ValueError('Boş population.')
+        raise ValueError('Empty population.')
     content = json.dumps({'source': text, 'pid': population_id, 'sha': sha256},
                          ensure_ascii=True, separators=(',', ':')).replace('<', r'\u003c')
     out = Path(output_path)
     if out.resolve() == Path(csv_path).resolve():
-        raise ValueError('HTML için ana CSV dışında bir hedef seçin.')
+        raise ValueError('Choose an HTML destination other than the reference CSV.')
     out.write_bytes(PAGE.replace('__INPUT__', content).encode('utf-8'))
 
 
 PAGE = r'''<!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Sentetik öğrenci kataloğu · Ortaokul</title>
+<title>Synthetic learner catalogue · Lower secondary</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#102f42;--muted:#4b6170;--teal:#006b61;--paper:#f3f6f5;--rule:#d4dfe0;--light:#e5f5f0;--white:#fff}
@@ -146,56 +146,56 @@ dl{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body><main>
-<header><div class="tag"><svg aria-hidden="true" viewBox="0 0 28 24" width="26" height="24" fill="currentColor"><rect x="1" y="2" width="7" height="8" rx="2"/><rect x="11" y="2" width="16" height="8" rx="2" opacity=".5"/><rect x="1" y="13" width="16" height="8" rx="2" opacity=".5"/><rect x="20" y="13" width="7" height="8" rx="2"/></svg>ARAŞTIRMA VERİSİ</div><span class="state" id="version"></span></header>
-<h1>Sentetik öğrenci kataloğu</h1>
-<p class="lead">Ortaokul araştırmaları için aynı başlangıç profillerini kullanın. Öğrencileri inceleyin ve seçtiğiniz kayıtları kimlikleriyle birlikte CSV dosyasına aktarın.</p>
-<noscript>Bu dosyayı JavaScript etkin bir tarayıcıda açın.</noscript>
+<header><div class="tag"><svg aria-hidden="true" viewBox="0 0 28 24" width="26" height="24" fill="currentColor"><rect x="1" y="2" width="7" height="8" rx="2"/><rect x="11" y="2" width="16" height="8" rx="2" opacity=".5"/><rect x="1" y="13" width="16" height="8" rx="2" opacity=".5"/><rect x="20" y="13" width="7" height="8" rx="2"/></svg>RESEARCH DATA</div><span class="state" id="version"></span></header>
+<h1>Synthetic learner catalogue</h1>
+<p class="lead">Reuse baseline profiles for lower-secondary research. Browse learners and export selected records with their identifiers as CSV.</p>
+<noscript>Open this file in a JavaScript-enabled browser.</noscript>
 <section class="summary" aria-label="Ana population">
-<div class="stat"><strong id="total">—</strong><span>Sanal öğrenci</span></div>
-<div class="stat"><strong id="classes">—</strong><span>Sınıf</span></div>
-<div class="stat"><strong id="teachers">—</strong><span>Öğretmen</span></div>
+<div class="stat"><strong id="total">—</strong><span>Synthetic learners</span></div>
+<div class="stat"><strong id="classes">—</strong><span>Classroom</span></div>
+<div class="stat"><strong id="teachers">—</strong><span>Teacher</span></div>
 <div class="downloads">
-<button class="secondary" id="all">Tüm veriyi indir</button>
-<button class="primary" id="subset"><svg width="17" height="17" viewBox="0 0 20 20" stroke-width="1.8" stroke="currentColor" fill="none" aria-hidden="true"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Seçimi indir</button>
+<button class="secondary" id="all">Download all data</button>
+<button class="primary" id="subset"><svg width="17" height="17" viewBox="0 0 20 20" stroke-width="1.8" stroke="currentColor" fill="none" aria-hidden="true"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download selection</button>
 </div></section>
 <div class="layout">
 <aside class="card" aria-labelledby="criteria">
-<div class="row"><h2 id="criteria">Filtreler</h2><button class="link" id="clear">Sıfırla</button></div>
-<label for="sid">Öğrenci kodu</label><div class="search">
-<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.7"/><path d="M12 12l4 4"/></svg><input id="sid" type="search" placeholder="Örn. S00001" autocomplete="off" spellcheck="false"></div>
-<label for="class_id">Sınıf</label><select id="class_id"></select>
-<label for="teacher_id">Öğretmen</label><select id="teacher_id"></select>
-<fieldset><legend>Başlangıç bilgi dilimi</legend><div class="bands" id="bands"></div></fieldset>
-<p class="hint">A1–A5, K₀ değerinin kuramsal dağılımından türetilmiştir. Sayılar, dilim seçimi dışındaki filtrelere göre güncellenir.</p>
+<div class="row"><h2 id="criteria">Filters</h2><button class="link" id="clear">Reset</button></div>
+<label for="sid">Learner ID</label><div class="search">
+<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.7"/><path d="M12 12l4 4"/></svg><input id="sid" type="search" placeholder="e.g. S00001" autocomplete="off" spellcheck="false"></div>
+<label for="class_id">Classroom</label><select id="class_id"></select>
+<label for="teacher_id">Teacher</label><select id="teacher_id"></select>
+<fieldset><legend>Initial knowledge band</legend><div class="bands" id="bands"></div></fieldset>
+<p class="hint">A1–A5 derive from the theoretical K₀ distribution. Counts reflect filters other than band selection.</p>
 </aside>
 <section class="card panel" aria-labelledby="tableLabel">
-<div class="row title"><h2 id="tableLabel">Seçilen profiller <span id="selected" aria-live="polite"></span></h2>
-<label class="rows" for="size">Satır sayısı<select id="size"><option>12</option><option>25</option><option>50</option></select></label></div>
-<div class="scroll" id="frame" tabindex="0" role="region" aria-label="Öğrenci tablosu, yatay kaydırılabilir">
-<table aria-label="Seçilen sentetik öğrenci profilleri">
-<thead><tr><th scope="col">Öğrenci</th><th scope="col">Sınıf</th><th scope="col">Öğretmen</th><th scope="col">Dilim</th><th scope="col">K₀</th><th scope="col">b</th><th scope="col">M₀</th><th scope="col">H çarpanı</th></tr></thead><tbody id="data"></tbody></table>
-<p class="empty" id="empty" hidden>Bu filtrelerle eşleşen öğrenci yok. Bir dilimi seçin veya filtreleri sıfırlayın.</p>
+<div class="row title"><h2 id="tableLabel">Selected profiles <span id="selected" aria-live="polite"></span></h2>
+<label class="rows" for="size">Rows per page<select id="size"><option>12</option><option>25</option><option>50</option></select></label></div>
+<div class="scroll" id="frame" tabindex="0" role="region" aria-label="Learner table, horizontally scrollable">
+<table aria-label="Selected synthetic learner profiles">
+<thead><tr><th scope="col">Learner</th><th scope="col">Classroom</th><th scope="col">Teacher</th><th scope="col">Band</th><th scope="col">K₀</th><th scope="col">b</th><th scope="col">M₀</th><th scope="col">H multiplier</th></tr></thead><tbody id="data"></tbody></table>
+<p class="empty" id="empty" hidden>No matching learners. Select a band or reset filters.</p>
 </div>
 <div class="page"><span class="hint" id="range"></span>
-<div class="row"><button type="button" id="prev">Önceki</button><label for="page">Sayfa</label><input id="page" min="1" type="number" value="1"><span class="hint" id="pages"></span><button type="button" id="next">Sonraki</button></div></div></section>
+<div class="row"><button type="button" id="prev">Previous</button><label for="page">Page</label><input id="page" min="1" type="number" value="1"><span class="hint" id="pages"></span><button type="button" id="next">Next</button></div></div></section>
 </div>
-<section class="card dictionary"><h2>Profil alanları</h2>
-<dl><div><dt>K₀</dt><dd>Başlangıç bilgi indeksi</dd></div><div><dt>b</dt><dd>Bileşik öğrenme katsayısı</dd></div><div><dt>M₀</dt><dd>Başlangıç motivasyon değeri</dd></div><div><dt>H çarpanı</dt><dd>Göreli unutma yarı ömrü. Gün cinsinden süre için çalışmaya özgü ölçek gerekir.</dd></div></dl>
-<p class="hint">Ekranda dört ondalık gösterilir. CSV, kaynaktaki tam değerleri ve population sürümünü korur. Seçimi indir düğmesi, tüm sayfalarda filtreye uyan kayıtları içerir.</p>
+<section class="card dictionary"><h2>Profile fields</h2>
+<dl><div><dt>K₀</dt><dd>Initial knowledge index</dd></div><div><dt>b</dt><dd>Composite learning propensity</dd></div><div><dt>M₀</dt><dd>Initial motivation</dd></div><div><dt>H multiplier</dt><dd>Relative forgetting half-life. Duration in days requires a study-specific scale.</dd></div></dl>
+<p class="hint">Four decimal places are displayed. CSV preserves full source values and population version. Download selection includes matching records across all pages.</p>
 </section>
-<section class="card repro"><h2>Çalışmalar arasında eşleştirme</h2>
-<p>Aynı profili izlemek için <b>population_id</b> ve <b>student_id</b> alanlarını birlikte saklayın. Aşağıdaki SHA-256 özeti yalnızca ana CSV dosyasına aittir.</p>
-<div class="key"><code id="sha"></code><button id="copy">Özeti kopyala</button></div>
-<p class="hint">Bu population tamamen sentetiktir. Sınıf ve öğretmen kodları sanal bağlamları gösterir. Profillerde deney koşulu veya sonuç puanı bulunmaz. Her yeni araştırmada model varsayımlarının uygunluğunu ayrıca değerlendirin. Filtreler rastgele örnekleme yapmaz.</p>
+<section class="card repro"><h2>Linking across studies</h2>
+<p>Keep <b>population_id</b> and <b>student_id</b> together to track profiles. The SHA-256 below identifies only the reference CSV.</p>
+<div class="key"><code id="sha"></code><button id="copy">Copy hash</button></div>
+<p class="hint">This population is entirely synthetic. Classroom and teacher IDs represent virtual contexts. Profiles contain no experimental conditions or outcomes. Evaluate model assumptions for each study. Filters do not perform random sampling.</p>
 </section>
-<div class="foot"><span>Çevrimdışı catalog · CSV · UTF-8</span><span id="notice" aria-live="polite"></span></div>
+<div class="foot"><span>Offline catalogue · CSV · UTF-8</span><span id="notice" aria-live="polite"></span></div>
 </main>
 <script>
 "use strict";
 const D=__INPUT__;
 const el=id=>document.getElementById(id);
-const count=x=>x.toLocaleString('tr-TR');
-const num=x=>Number(x).toFixed(4).replace('.',',');
+const count=x=>x.toLocaleString('en-US');
+const num=x=>Number(x).toFixed(4);
 const eol=D.source.includes('\r\n')?'\r\n':D.source.includes('\n')?'\n':'\r';
 const lines=D.source.split(/\r\n|\n|\r/),header=lines.shift();
 if(!lines[lines.length-1])lines.pop();
@@ -204,7 +204,7 @@ const bands=['A1','A2','A3','A4','A5'];
 let chosen=[],page=1;
 function menu(key,i){
  const sel=el(key),options=[...new Set(records.map(r=>r.cols[i]))].sort();
- sel.appendChild(new Option('Tümü',''));
+ sel.appendChild(new Option('All',''));
  options.forEach(code=>sel.appendChild(new Option(code,code)));
  return count(options.length)
 }
@@ -219,7 +219,7 @@ function show(){
  const limit=Number(el('size').value),n=chosen.length,np=Math.ceil(n/limit);
  page=Math.min(Math.max(1,Math.floor(page)||1),Math.max(np,1));
  const from=(page-1)*limit,to=Math.min(n,from+limit);
- el('range').textContent=n?count(from+1)+'–'+count(to)+' / '+count(n)+' öğrenci':'0 öğrenci';
+ el('range').textContent=n?count(from+1)+'–'+count(to)+' / '+count(n)+' learners':'0 learners';
  el('page').max=Math.max(np,1);el('page').value=page;el('page').disabled=!n;
  el('pages').textContent='/ '+count(np||1);
  el('selected').textContent=count(n);
@@ -256,7 +256,7 @@ function download(all){
  const url=URL.createObjectURL(new Blob([csvText(all)],{type:'text/csv;charset=utf-8'}));
  link.href=url;link.download=D.pid+'_'+label+'.csv';document.body.appendChild(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
- el('notice').textContent=count(all?records.length:chosen.length)+' satırlık CSV hazırlandı.';
+ el('notice').textContent=count(all?records.length:chosen.length)+' CSV rows prepared.';
 }
 async function copy(){
  let done=false;
@@ -265,8 +265,8 @@ async function copy(){
    try{done=document.execCommand('copy')}catch(e){}
    if(done)selection.removeAllRanges();
  }
- el('copy').textContent=done?'Kopyalandı':'Özet seçildi';
- setTimeout(()=>{el('copy').textContent='Özeti kopyala'},2400)
+ el('copy').textContent=done?'Copied':'Hash selected';
+ setTimeout(()=>{el('copy').textContent='Copy hash'},2400)
 }
 el('copy').onclick=copy;
 el('all').onclick=()=>download(true);el('subset').onclick=()=>download(false);

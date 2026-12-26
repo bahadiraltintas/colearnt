@@ -1,4 +1,4 @@
-"""ORTA-001 v1.0.0 anlık görüntüsünü v0.4 üreticisinden yeniden kurar."""
+"""Rebuild the ORTA-001 v1.0.0 snapshot from the v0.4 generator."""
 import csv, json,hashlib,io,sys,os
 from pathlib import Path
 import numpy as np
@@ -17,7 +17,7 @@ def write(path,cols,rows):
         writer.writerows(rows)
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def legacy_csv(w,seq,cl,te,rng):
-    """Yalnızca geçmiş kontrolü için eski tek atamalı örnek CSV'yi bellekte aynen üret."""
+    """Reproduce the historical single-assignment CSV in memory for verification only."""
     n=w.n
     group=np.arange(n)//25
     teacher=group//2
@@ -35,7 +35,7 @@ def legacy_csv(w,seq,cl,te,rng):
     return buf.getvalue().encode()
 def produce(out):
     out=Path(out)
-    if out.exists() and any(out.iterdir()):raise FileExistsError('Yalnızca boş veya yeni klasöre yazılır.')
+    if out.exists() and any(out.iterdir()):raise FileExistsError('Only an empty or new directory may be used.')
     out.mkdir(parents=True,exist_ok=True)
     w=generate()
     n=w.n
@@ -62,5 +62,5 @@ def produce(out):
               core=CSV,join_key=['population_id','student_id'],sha256=files)
     (out/'manifest.json').write_text(json.dumps(meta,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
 if __name__=='__main__':
-    if len(sys.argv)!=2:raise SystemExit('Kullanım: python generate.py YENI_KLASOR')
+    if len(sys.argv)!=2:raise SystemExit('Usage: python generate.py NEW_DIRECTORY')
     produce(sys.argv[1])

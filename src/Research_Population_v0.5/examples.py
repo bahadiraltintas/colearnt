@@ -1,4 +1,4 @@
-"""Üç ayrı çalışmada aynı nüfusun kullanımını gösterir. Gerçek veya sanal sonuç üretmez."""
+"""Demonstrate population reuse in three studies without generating outcomes."""
 from pathlib import Path
 from population import create_study, select, sha, MASTER
 def build(base):
@@ -17,5 +17,5 @@ def build(base):
     for k in ['student_id','class_id','teacher_id']:
         assert {u[k] for u in a}.isdisjoint({u[k] for u in c})
     assert len(a)==len(b)==len(c)==500
-    print('A ve B için aynı 500 başlangıç kaydı. C ile ortak öğrenci, sınıf veya öğretmen yok.')
+    print('A and B share 500 baseline records. C shares no learners, classrooms or teachers.')
 if __name__=='__main__':build('new_examples')

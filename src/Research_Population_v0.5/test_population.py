@@ -43,12 +43,12 @@ class Population(unittest.TestCase):
     def test_layer_join(self):
         f=self.base/'extra.csv'
         f.write_text('population_id,student_id,k0\n'+t.PID+',S00002,15\n'+t.PID+',S00001,20\n')
-        r=t.attach(self.p[:2],f,prefix='okuma')
-        self.assertEqual(r[0]['okuma__k0'],'20')
+        r=t.attach(self.p[:2],f,prefix='reading')
+        self.assertEqual(r[0]['reading__k0'],'20')
         self.assertEqual(self.p[0]['k0'],r[0]['k0'])
-        self.assertNotIn('okuma__k0',self.p[0])
-        self.assertRaises(ValueError,t.attach,self.p[:3],f,prefix='okuma')
-        self.assertRaises(ValueError,t.attach,r,f,prefix='okuma')
+        self.assertNotIn('reading__k0',self.p[0])
+        self.assertRaises(ValueError,t.attach,self.p[:3],f,prefix='reading')
+        self.assertRaises(ValueError,t.attach,r,f,prefix='reading')
     def test_examples(self):
         build(self.base)
         a,b,c=[self.base/n for n in ('A_mathematics','B_reading','C_new_group')]
@@ -64,16 +64,16 @@ class Population(unittest.TestCase):
     def test_clean_restart(self):
         a,b=self.base/'a',self.base/'b'
         meta=t.create_study(a,study_id='pilot',seed=12,n_units=128,stratify='band')
-        (a/'outcome_template.csv').write_text('TEST-SONUCU')
+        (a/'outcome_template.csv').write_text('TEST-OUTCOME')
         info=t.rerun(a,b)
         self.assertEqual(meta['tables'],info['tables'])
-        self.assertNotIn('TEST-SONUCU',(b/'outcome_template.csv').read_text())
+        self.assertNotIn('TEST-OUTCOME',(b/'outcome_template.csv').read_text())
         self.assertEqual(t.sha(t.MASTER),t.HASH)
-        self.assertRaises(FileExistsError,t.create_study,a,study_id='yeni',seed=1)
+        self.assertRaises(FileExistsError,t.create_study,a,study_id='new',seed=1)
     def test_cluster_filter(self):
-        f=self.base/'kismi.csv'
+        f=self.base/'partial.csv'
         t._write(f,t.HEADER,self.p[:27])
-        self.assertRaises(ValueError,t.create_study,self.base/'p',study_id='eksik',seed=3,include=f,unit='class_id')
+        self.assertRaises(ValueError,t.create_study,self.base/'p',study_id='incomplete',seed=3,include=f,unit='class_id')
     def test_ui(self):
         out=self.base/'html'
         html(t.MASTER,out,t.PID,t.HASH)

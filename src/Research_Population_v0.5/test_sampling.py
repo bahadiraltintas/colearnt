@@ -1,4 +1,4 @@
-"""Örneklem ve atama kuralları için yapay kayıtlarla birim testleri."""
+"""Unit tests for sampling and assignment using artificial records."""
 from collections import Counter, defaultdict
 import random
 from types import MappingProxyType
@@ -15,8 +15,8 @@ def records(n=120):
              'teacher_id': f'T{i//10:03}', 'band': f'A{1+i%5}'} for i in range(n)]
 
 
-class OrneklemTesti(unittest.TestCase):
-    def test_sirali_ve_degismez(self):
+class SamplingTests(unittest.TestCase):
+    def test_order_and_immutability(self):
         original = records()
         rows = tuple(map(MappingProxyType, original))
         state = random.getstate()
@@ -28,10 +28,10 @@ class OrneklemTesti(unittest.TestCase):
         ids = [r['student_id'] for r in left]
         self.assertEqual(ids, sorted(set(ids)))
         self.assertEqual(len(ids), 59)
-        left[0]['arm'] = 'Değişti'
+        left[0]['arm'] = 'Changed'
         self.assertEqual(plan(rows, seed=19, n_units=59, stratify='band'), right)
 
-    def test_atama_sabiti(self):
+    def test_assignment_stability(self):
         rows = [{'student_id': str(i)} for i in range(10)]
         out = plan(rows, seed=110, n_units=6)
         self.assertEqual([(x['student_id'], x['arm']) for x in out],
@@ -39,7 +39,7 @@ class OrneklemTesti(unittest.TestCase):
                           ('7', 'B'), ('9', 'B')])
         self.assertTrue(all(x['student_id'] == x['unit_id'] for x in out))
 
-    def test_kume_butunlugu(self):
+    def test_cluster_integrity(self):
         rows = records()
         for unit, size in [('class_id', 5), ('teacher_id', 10)]:
             out = plan(rows, unit=unit, seed=9, n_units=7, arms=['A', 'B', 'C'])
@@ -52,7 +52,7 @@ class OrneklemTesti(unittest.TestCase):
             counts = Counter(entry['arm'] for entry in out)
             self.assertEqual(sorted(counts.values()), [2*size, 2*size, 3*size])
 
-    def test_dislamada_tam_birim(self):
+    def test_exclusion_complete_unit(self):
         for unit, count in [('student_id', 119), ('class_id', 115), ('teacher_id', 110)]:
             rows = records()
             out = plan(rows, seed=2, unit=unit, exclude=['S0000'])
@@ -63,7 +63,7 @@ class OrneklemTesti(unittest.TestCase):
         self.assertTrue({x['unit_id'] for x in first}.isdisjoint(x['unit_id'] for x in second))
         self.assertEqual(len(first)+len(second), len(rows))
 
-    def test_oranli_dilimler(self):
+    def test_proportional_strata(self):
         rows = records(113)
         for i, x in enumerate(rows):
             x['band'] = 'A1' if i<3 else ('A2' if i<31 else ('A3' if i<73 else 'A4'))
@@ -81,7 +81,7 @@ class OrneklemTesti(unittest.TestCase):
                     if group is not None:
                         self.assertLess(abs(sum(counts.values())-n*frequency[group]/len(rows)), 1.)
 
-    def test_kisaltma_ve_farkli_tohum(self):
+    def test_subset_and_different_seed(self):
         rows = records()[:29]
         first = plan(rows, seed=8, n_units=17)
         second = plan(rows, seed=8, n_units=17, arms=('X', 'Y', 'Z'))
@@ -90,9 +90,9 @@ class OrneklemTesti(unittest.TestCase):
         self.assertEqual(ids(first), ids(second))
         self.assertTrue(ids(first) <= ids(rows))
         self.assertNotEqual(ids(first), ids(third))
-        self.assertEqual(len(plan(rows, seed=13, arms=('Gözlem',))), 29)
+        self.assertEqual(len(plan(rows, seed=13, arms=('Observation',))), 29)
 
-    def test_hata_kontrolleri(self):
+    def test_error_checks(self):
         rows = records(10)
         for kw in [dict(unit='school'), dict(arms=()), dict(arms='AB'), dict(arms=['A',None]),
                    dict(arms=('A','A')), dict(arms=['A',' ']), dict(arms=['A','A ']),

@@ -1,4 +1,4 @@
-"""Ortaokul matematiği • v0.4, keşif senaryoları. Yalnız NumPy kullanır."""
+"""Lower-secondary mathematics, v0.4 exploratory scenarios. NumPy only."""
 from dataclasses import dataclass,replace
 import numpy as np
 from . import foundation as m
@@ -16,7 +16,7 @@ class Spec:
     def __post_init__(self):
         if not (0<=self.k_mix<=1 and -1<=self.rho<=1 and 0<=self.class_sd<=3
                 and 0<=self.teacher_sd<=3 and 0<=self.item<=1):
-            raise ValueError('Geçersiz senaryo.')
+            raise ValueError('Invalid scenario.')
     def shifts(self):
         return np.unique([a*self.class_sd+b*self.teacher_sd for a in [-1,1] for b in [-1,1]],return_counts=True)
 
@@ -27,12 +27,12 @@ class Params:
     gamma: float
     def __post_init__(self):
         if not (0<self.h<=1e5 and 0<=self.tau<=6 and 0<=self.gamma<=100):
-            raise ValueError('Geçersiz parametre.')
+            raise ValueError('Invalid parameter.')
 
 @dataclass(frozen=True)
 class World:
     spec: Spec
-    # İlk n satır konu X, diğer n konu Y. Aynı öğrenci aynı satır numarasını paylaşır.
+    # First n rows are topic X, next n topic Y; the same learner shares the row index.
     z: m.Profiles
     topic: np.ndarray
     k_base: np.ndarray
@@ -42,30 +42,30 @@ class World:
         return np.roll(array,self.n,axis=0)
 
 def generate(spec=Spec(),n=10000,seed=SEED):
-    """Önceki sürümün çekilişleri korunur. b ile H arasında sıralama bağı eklenir."""
+    """Preserve previous draws and add rank dependence between b and H."""
     z=m.draw(n,seed,median=1)
     rng=np.random.default_rng([seed,404])
     b=z.a*z.rate
     h=z.h
     if spec.rho!=0:
-        # b'nin sırasına göre dizilmiş normal puan, bağımsız logH ile karıştırılır.
+        # Mix normal scores ordered by b with independent log H.
         u=np.sort(rng.standard_normal(n))[np.argsort(np.argsort(b))]
         w=spec.rho*u+np.sqrt(1-spec.rho**2)*np.log(h)/.55
         h=np.sort(h)[np.argsort(np.argsort(w))]
     else:
         rng.standard_normal(n)
     k=(1-spec.k_mix)*np.tile(z.k,2)+spec.k_mix*rng.beta(2,6,2*n)
-    # α ve A0 ayrı ayrı kullanılmaz. Normalleştirilmiş kapasite başlangıçta 1.
+    # Alpha and A0 are not used separately. Normalized initial capacity is 1.
     profiles=m.Profiles(k,np.tile(b,2),np.tile(h,2),np.ones(2*n),np.tile(z.m,2))
     return World(spec,profiles,rng.standard_normal(2*n),z.k)
 
 def probs(p,item=1.):
     p=np.asarray(p)
-    if not (0<=item<=1 and np.all((p>=0)&(p<=1))):raise ValueError('Olasılık veya güçlük sınırı aşıldı.')
+    if not (0<=item<=1 and np.all((p>=0)&(p<=1))):raise ValueError('Probability or difficulty out of bounds.')
     return p[...,None]+item*I*p[...,None]*(1-p[...,None])
 
 def kernel(p,item=1.):
-    """Dört Bernoulli toplamı. İlk ve son iki maddeyi birleştir."""
+    """Sum of four Bernoulli variables; combine first and last two items."""
     a,b,c,d=probs(p,item).T
     l0,l2=(1-a)*(1-b),a*b
     r0,r2=(1-c)*(1-d),c*d
@@ -110,9 +110,9 @@ def tv(q,v):
     return 25*sum(abs((q-v).sum(axis=i)).sum() for i in [0,1])
 
 def solve(f,goal,lo,hi,steps=34):
-    """Devamlılık altında bir kökü çevreler. Erişim yoksa yakın uç ve sınır etiketi."""
+    """Bracket a root under continuity; if unreachable, return nearest endpoint and boundary flag."""
     l,h=f(lo),f(hi)
-    if l>h:raise ValueError('Ters sınır')
+    if l>h:raise ValueError('Reversed bounds')
     if goal<=l:return lo,'alt'
     if goal>=h:return hi,'ust'
     for _ in range(steps):
@@ -122,7 +122,7 @@ def solve(f,goal,lo,hi,steps=34):
     return (lo+hi)/2,'ic'
 
 def fit_at_tau(world,train,tau,free=True,gain=2.):
-    """D1 veya D2 eğitim tablosunu tek başına alır. h için T, γ için A ortalaması."""
+    """Use D1 or D2 training table alone. T mean for h, A mean for gamma."""
     q=distribution(train)
     base=m.run(world.z,m.MASS)
     shift,n=world.spec.shifts()
@@ -142,12 +142,12 @@ def fit_at_tau(world,train,tau,free=True,gain=2.):
 def distribution(data):
     x=np.asarray(data,dtype=float)
     if x.shape!=(5,5) or np.any(x<0) or not np.all(np.isfinite(x)) or x.sum()<=0:
-        raise ValueError('5×5 sayım tablosu gerekli.')
+        raise ValueError('A 5 by 5 count table is required.')
     return x/x.sum()
 
 def fit(world,train,free=True):
-    """T'nin iki momentiyle ölçek ve konu yayılımı, istenirse A ortalamasıyla γ.
-    Kök bulunamazsa uç çözüm ve üç sınır işareti döndürür.
+    """Use two T moments for scale and topic spread, optionally A mean for gamma.
+    If no root exists, return endpoint solution and three boundary flags.
     """
     q=distribution(train)
     def factorial(tau):
