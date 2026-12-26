@@ -1,0 +1,65 @@
+{
+  "source_sha256": "c25b36d7a29fa546d1521466ebf62ad43921e7648072bcb283094d6f4c85cbdf",
+  "checks": {
+    "disjoint_student_id": true,
+    "disjoint_class_id": true,
+    "disjoint_teacher_id": true,
+    "same_A_B": true,
+    "order_independence": true,
+    "immutable_rows": true,
+    "bounded_math": true,
+    "same_ids_math": true,
+    "bounded_reading": true,
+    "same_ids_reading": true,
+    "bounded_retention": true,
+    "same_ids_retention": true,
+    "bounded_heterogeneity": true,
+    "same_ids_heterogeneity": true,
+    "bounded_adaptive_fixture": true,
+    "same_ids_adaptive_fixture": true,
+    "repeat_baseline": true,
+    "repeat_assignment": true,
+    "reject_tampered": true,
+    "baseline_unchanged": true,
+    "master_unchanged": true
+  },
+  "fixtures": [
+    {
+      "fixture": "math",
+      "n": 500,
+      "mean": 0.7390960803575277,
+      "min": 0.19954143269961389,
+      "max": 0.9981947712754733
+    },
+    {
+      "fixture": "reading",
+      "n": 500,
+      "mean": 0.6260976926783928,
+      "min": 0.18790055578004983,
+      "max": 0.915467358536566
+    },
+    {
+      "fixture": "retention",
+      "n": 500,
+      "mean": 0.20360896494473824,
+      "min": 0.0002258632905425028,
+      "max": 0.7247227291705016
+    },
+    {
+      "fixture": "heterogeneity",
+      "n": 500,
+      "mean": 0.14332336347859842,
+      "min": 0.012608967880038919,
+      "max": 0.5352155672599143
+    },
+    {
+      "fixture": "adaptive_fixture",
+      "n": 500,
+      "mean": 0.7354535559553304,
+      "min": 0.2608805991151847,
+      "max": 0.999915756087252
+    }
+  ],
+  "empirical_validation": false,
+  "note": "Fixtures are arbitrary mathematical integration tests, not domain models or intervention efficacy evidence."
+}

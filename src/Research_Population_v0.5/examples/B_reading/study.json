@@ -1,0 +1,31 @@
+{
+  "study_id": "B_okuma",
+  "population_id": "ORTA-001-v1.0.0",
+  "population_sha256": "c25b36d7a29fa546d1521466ebf62ad43921e7648072bcb283094d6f4c85cbdf",
+  "software_version": "0.5.0",
+  "unit": "student_id",
+  "seed": 202,
+  "n_units": null,
+  "selected_units": 500,
+  "n": 500,
+  "arms": [
+    "sessiz",
+    "rehberli"
+  ],
+  "stratify": "band",
+  "arm_person_counts": {
+    "sessiz": 250,
+    "rehberli": 250
+  },
+  "algorithm_sha256": "69a08969c1d0a241b2ba6ae692038d34d510a834ee444404f5f6ca8cf051d38a",
+  "source_sha256": "12dfe234e78372d0ddbc8697c6e0d01da001ce4795c69a83a20ebc2b2d3368a6",
+  "excluded_from_eligible": 0,
+  "selection_sha256": "952261dd3fd3061903e7eea85fce166389d603d0709e28745d24308fb81b70df",
+  "exclusion_sha256": null,
+  "tables": {
+    "assignment.csv": "aca5c056ef171ea39201975eb256914db7bf4e50fd205196791f369f1eb4bee9",
+    "baseline.csv": "952261dd3fd3061903e7eea85fce166389d603d0709e28745d24308fb81b70df",
+    "include.csv": "7013a3a6baab1f0cd7660fdd6b085ca1adf94b854d0bdb68521685e199f07e1b",
+    "outcome_template.csv": "2d0f1c84ec54da5f277ed8a19039b3cd92ee1fd502c47901f87e14c2bebff512"
+  }
+}

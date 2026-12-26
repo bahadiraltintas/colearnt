@@ -1,0 +1,23 @@
+{
+  "population_id": "ORTA-001-v1.0.0",
+  "version": "1.0.0",
+  "stage": "ortaokul",
+  "synthetic": true,
+  "person_count": 10000,
+  "class_count": 400,
+  "teacher_count": 200,
+  "rng_seed": 20261226,
+  "source_release": "v0.4",
+  "core": "Reference_Student_Population_v1.0.0.csv",
+  "join_key": [
+    "population_id",
+    "student_id"
+  ],
+  "sha256": {
+    "Reference_Student_Population_v1.0.0.csv": "c25b36d7a29fa546d1521466ebf62ad43921e7648072bcb283094d6f4c85cbdf",
+    "mathematics04/assignment.csv": "56aae498d0a68a19d0f2115259ebf4a24ebba618602eb8e07212ae27c1724d2f",
+    "mathematics04/context.csv": "7c090382d2a841cf0f9c9fde614ee97fd8ed45977dc08ef2a116b268582ba9f1",
+    "mathematics04/settings.json": "1dae2d05dc784b3e3f7a0ae0ca9bb402956ad7bc63dc46879c9f956e078355be",
+    "mathematics04/topics.csv": "21be8923f3f7ae1010e1ae11562cd9408d7126f3a2a781215445be1254ffa743"
+  }
+}

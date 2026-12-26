@@ -1,0 +1,211 @@
+[
+  {
+    "id": "population_verification",
+    "script": "population_verification.py",
+    "args": [],
+    "external": "",
+    "section": "Repeated-generation verification"
+  },
+  {
+    "id": "sensitivity_convergence",
+    "script": "sensitivity_convergence.py",
+    "args": [],
+    "external": "",
+    "section": "Sensitivity and uncertainty"
+  },
+  {
+    "id": "extended_validation",
+    "script": "extended_validation.py",
+    "args": [
+      "{population}"
+    ],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "architecture",
+    "script": "architecture.py",
+    "args": [
+      "{population}",
+      "{work}/output"
+    ],
+    "external": "",
+    "section": "Population architecture"
+  },
+  {
+    "id": "reuse",
+    "script": "reuse.py",
+    "args": [
+      "{core}",
+      "{work}/output"
+    ],
+    "external": "",
+    "section": "Cross-study reusability"
+  },
+  {
+    "id": "identifiability",
+    "script": "Design_Information.py",
+    "args": [],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "repeated_recovery",
+    "script": "Repeated_Recovery.py",
+    "args": [],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "numerical_reliability",
+    "script": "Quadrature_Check.py",
+    "args": [],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "correlated_recovery",
+    "script": "Correlated_Recovery.py",
+    "args": [],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "bayesian_verification",
+    "script": "Verify.py",
+    "args": [],
+    "external": "",
+    "section": "Additional robustness"
+  },
+  {
+    "id": "bayesian_pilot",
+    "script": "Bayesian_Pilot.py",
+    "args": [],
+    "external": "assistments",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "empirical_audit",
+    "script": "Empirical_Audit.py",
+    "args": [
+      "{external}"
+    ],
+    "external": "assistments",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "learning_model",
+    "script": "Empirical_Learning_Model.py",
+    "args": [
+      "{external}"
+    ],
+    "external": "assistments",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "hierarchical_learning",
+    "script": "Random_Slope_MAP.py",
+    "args": [
+      "{external}"
+    ],
+    "external": "assistments",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "timss",
+    "script": "timss_descriptives.py",
+    "args": [
+      "{timss}"
+    ],
+    "external": "timss",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "measurement",
+    "script": "Measurement_Analysis.py",
+    "args": [
+      "{timss}"
+    ],
+    "external": "timss",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "psychometric",
+    "script": "Psychometric_Analysis.py",
+    "args": [
+      "{timss}"
+    ],
+    "external": "timss",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "latent",
+    "script": "Latent_Analysis.py",
+    "args": [
+      "{timss}"
+    ],
+    "external": "timss",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "factor",
+    "script": "Factor_Analysis.py",
+    "args": [
+      "{inputs}"
+    ],
+    "external": "local_polychoric",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "invariance",
+    "script": "Invariance_Analysis.py",
+    "args": [
+      "{inputs}"
+    ],
+    "external": "local_polychoric",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "partial_invariance",
+    "script": "Partial_Analysis.py",
+    "args": [
+      "{inputs}"
+    ],
+    "external": "local_polychoric",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "calibration",
+    "script": "Calibration.py",
+    "args": [
+      "{population}",
+      "{timss}"
+    ],
+    "external": "timss",
+    "section": "Exploratory empirical evidence"
+  },
+  {
+    "id": "recovery",
+    "script": "recovery.py",
+    "args": [],
+    "external": "",
+    "section": "Parameter recovery and misspecification"
+  },
+  {
+    "id": "robustness",
+    "script": "robustness.py",
+    "args": [
+      "--csv",
+      "{population}"
+    ],
+    "external": "",
+    "section": "Parameter recovery and misspecification"
+  },
+  {
+    "id": "global_sensitivity",
+    "script": "global_sensitivity.py",
+    "args": [],
+    "external": "",
+    "section": "Sensitivity and uncertainty"
+  }
+]

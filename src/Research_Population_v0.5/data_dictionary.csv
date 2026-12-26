@@ -1,0 +1,10 @@
+alan,tur,birim_aralik,tanim
+population_id,metin,ORTA-001-v1.0.0,Topluluk kodu ve sabit veri sürümü
+student_id,metin,S00001–S10000,Sürümle birlikte benzersiz sentetik öğrenci kodu
+class_id,metin,C001–C400,25 kişilik sanal sınıf bağlantısı
+teacher_id,metin,T001–T200,İki sınıfla ilişkili sanal öğretmen kodu
+band,kategori,A1–A5,Ortak k0 değerinin kuramsal yüzdelik dilimi
+k0,ondalık,0–1,Sanal başlangıç bilgi göstergesi
+b,ondalık,0–1,Bileşik öğrenme katsayısı
+m0,ondalık,0–1,Sanal başlangıç motivasyonu
+h_relative,ondalık,pozitif çarpan,Gün ölçeğini çalışma tanımlar

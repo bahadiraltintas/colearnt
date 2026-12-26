@@ -1,0 +1,21 @@
+/data/external/
+/results/
+__pycache__/
+.pytest_cache/
+.venv/
+*.zip
+
+# Local credentials and environments
+.env
+.env.*
+*.pem
+*.key
+venv/
+
+# External research datasets
+*.sav
+*.zsav
+*.parquet
+*.7z
+*.tar
+*.gz

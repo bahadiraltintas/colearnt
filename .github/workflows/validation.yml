@@ -1,0 +1,50 @@
+name: CoLearnT Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify file integrity
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-py310.txt
+          python -m pip install pytest
+
+      - name: Run core tests
+        run: |
+          python -m pytest -q -p no:cacheprovider \
+            src/Research_Population_v0.5
+
+      - name: Verify Python syntax
+        run: python -m compileall -q src experiments run_all.py
+
+      - name: Verify reference population identity
+        run: |
+          cmp data/Reference_Student_Population_v1.0.0.csv \
+            src/Research_Population_v0.5/data/Reference_Student_Population_v1.0.0.csv
+
+          echo "c25b36d7a29fa546d1521466ebf62ad43921e7648072bcb283094d6f4c85cbdf  data/Reference_Student_Population_v1.0.0.csv" \
+            | sha256sum -c -

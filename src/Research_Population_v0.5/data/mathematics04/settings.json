@@ -1,0 +1,11 @@
+{
+  "study": "matematik04",
+  "population_id": "ORTA-001-v1.0.0",
+  "h_days": 14.583784286907633,
+  "tau": 1.6161048710346222,
+  "gamma": 72.4004754825728,
+  "practice_count": 12,
+  "gap_days": 7,
+  "test_delay_days": 28,
+  "legacy_sample_sha256": "b84167064fbb928affdfe3d4a379021866fb64ddc9e12f9fb59669936b9c1b13"
+}

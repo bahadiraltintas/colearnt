@@ -1,0 +1,30 @@
+{
+  "study_id": "A_matematik",
+  "population_id": "ORTA-001-v1.0.0",
+  "population_sha256": "c25b36d7a29fa546d1521466ebf62ad43921e7648072bcb283094d6f4c85cbdf",
+  "software_version": "0.5.0",
+  "unit": "teacher_id",
+  "seed": 101,
+  "n_units": 10,
+  "selected_units": 10,
+  "n": 500,
+  "arms": [
+    "standart",
+    "aralikli"
+  ],
+  "stratify": null,
+  "arm_person_counts": {
+    "aralikli": 250,
+    "standart": 250
+  },
+  "algorithm_sha256": "69a08969c1d0a241b2ba6ae692038d34d510a834ee444404f5f6ca8cf051d38a",
+  "source_sha256": "12dfe234e78372d0ddbc8697c6e0d01da001ce4795c69a83a20ebc2b2d3368a6",
+  "excluded_from_eligible": 0,
+  "selection_sha256": null,
+  "exclusion_sha256": null,
+  "tables": {
+    "assignment.csv": "9a62d640558065f69c32b832418c796015204223b60dabc2d0c316926c1895fd",
+    "baseline.csv": "952261dd3fd3061903e7eea85fce166389d603d0709e28745d24308fb81b70df",
+    "outcome_template.csv": "12804e915c692e5a5f9f041c47623017f276ee89bad4e3d728b98d004dccc8bc"
+  }
+}
